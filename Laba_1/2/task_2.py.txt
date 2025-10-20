@@ -1,0 +1,60 @@
+import matplotlib.pyplot as plt
+
+# Устанавливаем красивый стиль шрифтов
+plt.rcParams['font.family'] = 'DejaVu Sans'  # для красивого шрифта (библиотека, ключ, значение)
+plt.rcParams['font.size'] = 12  # Размер шрифта
+plt.rcParams['font.weight'] = 'normal'  # Жирность шрифта
+
+
+with open('my_file.txt', 'r') as f:
+    lines = f.readlines() # возвращаем список строк
+
+frames = [] # получим массив с массивами
+for i in range(0, len(lines), 2):  # перебираем строки с шагом 2
+    x = list(map(float, lines[i].strip().split()))  # Преобразуем строку x в числа
+    y = list(map(float, lines[i + 1].strip().split()))  # Преобразуем строку y в числа
+    frames.append((x, y))
+
+# Находим общие границы для всех графиков - чтобы масштаб был одинаковый
+all_x = []
+all_y = []
+for x, y in frames:  # Для каждого кадра
+    all_x.extend(x)  # Добавляем все x-координаты в общий список
+    all_y.extend(y)  # Добавляем все y-координаты в общий список
+
+# Находим минимальные и максимальные значения
+x_min, x_max = min(all_x), max(all_x)
+y_min, y_max = min(all_y), max(all_y)
+
+# Добавляем немного места по краям - чтобы точки не упирались в границы
+x_padding = (x_max - x_min) * 0.1  # 10% от диапазона по X
+y_padding = (y_max - y_min) * 0.1  # 10% от диапазона по Y
+x_min -= x_padding  # Расширяем левую границу
+x_max += x_padding  # Расширяем правую границу
+y_min -= y_padding  # Расширяем нижнюю границу
+y_max += y_padding  # Расширяем верхнюю границу
+
+# Создаем большую картинку с 6 кадрами - размер 15x10 дюймов
+plt.figure(figsize=(15, 10))
+
+for i in range(6):  # создаем сетку, куда будем помещать графики (строка, столбец, ячейка)
+    plt.subplot(2, 3, i + 1)
+
+    x, y = frames[i]  # Берем координаты i-го кадра
+    plt.plot(x, y, 'mD-', markersize=2, linewidth=1.5, markerfacecolor='purple', markeredgecolor='darkviolet')
+
+    # Устанавливаем одинаковые границы для всех
+    plt.xlim(x_min, x_max)
+    plt.ylim(y_min, y_max)
+
+    plt.grid(True, alpha=0.4, linestyle='--', linewidth=0.7)
+
+    # Подписываем кадр с красивыми шрифтами
+    plt.title(f'Frame {i + 1}', fontsize=14, fontweight='bold', pad=15, color='darkblue')
+    plt.xlabel('Ось X', fontsize=12, fontweight='normal', color='black')
+    plt.ylabel('Ось Y', fontsize=12, fontweight='normal', color='black')
+
+    plt.tick_params(axis='both', which='major', labelsize=10)
+
+plt.tight_layout(pad=3.0)  # Увеличить отступы между графиками
+plt.show()

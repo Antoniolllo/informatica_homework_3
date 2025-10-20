@@ -1,0 +1,48 @@
+import matplotlib.pyplot as plt
+
+
+# Читаем данные
+with open('my_file.txt', 'r') as f:
+    lines = f.readlines()
+
+# Считаем средние оценки
+prepod_avg = {}
+group_avg = {}
+
+for line in lines:
+    p, g, grade = line.split()
+    grade = int(grade)
+
+    if p not in prepod_avg:
+        prepod_avg[p] = []
+    prepod_avg[p].append(grade)
+
+    if g not in group_avg:
+        group_avg[g] = []
+    group_avg[g].append(grade)
+
+# Вычисляем средние оценки для преподавателей
+for prepod in prepod_avg:
+    grades = prepod_avg[prepod] # это словарь
+    prepod_avg[prepod] = sum(grades) / len(grades)
+
+# Вычисляем средние оценки для групп
+for group in group_avg:
+    grades = group_avg[group]
+    group_avg[group] = sum(grades) / len(grades)
+
+
+# Рисуем графики
+fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 5))
+
+# График преподавателей
+ax1.bar(prepod_avg.keys(), prepod_avg.values())
+ax1.set_title('Средние оценки по преподавателям')
+ax1.tick_params(axis='x', rotation=45)
+
+# График групп
+ax2.bar(group_avg.keys(), group_avg.values())
+ax2.set_title('Средние оценки по группам')
+
+plt.tight_layout()
+plt.show()
