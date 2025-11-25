@@ -1,29 +1,29 @@
 import numpy as np
 import matplotlib.pyplot as plt
 
-filename = 'system.txt'
+
+with open('system.txt', 'r') as f:
+    data = [float(line.strip()) for line in f]
+
+# Скользящее среднее
+result = []
+for i in range(len(data)):
+    start = max(0, i - 9)
+    window = data[start:i+1]
+    result.append(np.mean(window))
 
 
-with open(filename, 'r') as f:
-    N = int(f.readline())
-
-    A = []
-
-    for _ in range(N):
-        row = f.readline().split()  # получаем список строк
-        row = [float(x) for x in row]  # преобразуем строки в числа
-        A.append(row)
-
-    # читаем последний вектор b
-    b = list(map(float, f.readline().split()))
-
-A = np.array(A)
-b = np.array(b)
-x = np.linalg.solve(A, b)
-
-
-plt.bar(range(N), x)
-plt.xlabel('Индексы переменных')
-plt.ylabel('Значения x[i]')
-plt.title('Решение системы линейных уравнений')
+plt.figure(figsize=(12, 6))
+plt.plot(data, alpha=0.5, label='Исходные')
+plt.plot(result, linewidth=2, label='После фильтра')
+plt.legend()
+plt.title('Фильтрация данных')
+plt.xlabel('Время')
+plt.ylabel('Значение')
+plt.grid(True)
 plt.show()
+
+
+print("Первые 20 отфильтрованных значений:")
+for i, val in enumerate(result[:20]):
+    print(val)

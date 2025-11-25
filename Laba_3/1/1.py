@@ -1,28 +1,37 @@
-import sympy as sp
+import numpy as np
+from PIL import Image
+import os
 
-p, lamda, mu = sp.symbols('p lambda mu', real=True, positive=True)
 
-M = sp.Matrix([
-    [0, 0, 0, -1/p, 0, 0, 0, 0, 0],
-    [0, 0, 0, 0, -1/p, 0, 0, 0, 0],
-    [0, 0, 0, 0, 0, -1/p, 0, 0, 0],
-    [-(lamda + 2*mu), 0, 0, 0, 0, 0, 0, 0, 0],
-    [0, -mu, 0, 0, 0, 0, 0, 0, 0],
-    [0, 0, -mu, 0, 0, 0, 0, 0, 0],
-    [-lamda, 0, 0, 0, 0, 0, 0, 0, 0],
-    [0, 0, 0, 0, 0, 0, 0, 0, 0],
-    [-lamda, 0, 0, 0, 0, 0, 0, 0, 0]
-])
+def process_images():
+    path = r"C:\Users\L9057\OneDrive\Рабочий стол\informatica_homework_3\Laba_3"
 
-sp.pprint(M) # вывод матрицы
+    # Создаем папку для результатов
+    result_folder = os.path.join(path, "result")
 
-char_poly = M.charpoly() # находим полином
+    # Обрабатываем каждый файл
+    for file in os.listdir(path):
+        if file.lower().endswith(('.jpg', '.jpeg', '.png', '.bmp')):
+            # Читаем картинку
+            img = Image.open(os.path.join(path, file))
+            data = np.array(img, dtype=float)
 
-eigenvals = M.eigenvals() # находим собственные значения
+            # Находим мин и макс
+            min_val = np.min(data)
+            max_val = np.max(data)
 
-print("Ответ")
+            # Растягиваем контраст
+            if max_val > min_val:
+                new_data = (data - min_val) * (255 / (max_val - min_val))
+            else:
+                new_data = data
 
-for val, multiplicity in eigenvals.items():
-    print(f"λ = {val}, кратность = {multiplicity}")
-"
+            # Сохраняем результат
+            result = Image.fromarray(np.clip(new_data, 0, 255).astype(np.uint8))
+            result.save(os.path.join(result_folder, f"enhanced_{file}"))
 
+            print(f"Обработано: {file}")
+
+
+# Запускаем
+process_images()
